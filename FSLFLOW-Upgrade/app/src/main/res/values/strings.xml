@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FSL FLOW</string>
+    <string name="accessibility_description">Inserts speech-recognized text into the focused editable field when you tap the floating voice button.</string>
+</resources>
