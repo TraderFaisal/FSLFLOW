@@ -1,3 +1,4 @@
+
 name: Build FSLFLOW APK
 
 on:
@@ -6,15 +7,18 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,12 +29,13 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
+      - name: Build APK
+        working-directory: FSLFLOW-Upgrade
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FSLFLOW-Debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: FSLFLOW-Upgrade/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
