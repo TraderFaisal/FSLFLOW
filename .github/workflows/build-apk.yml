@@ -1,0 +1,59 @@
+
+name: FSLFLOW APK Builder
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p extracted
+          unzip -o VoiceFlowAI-phase1.zip -d extracted
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept SDK licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Find Android project
+        id: find
+        run: |
+          DIR=$(find extracted -name settings.gradle \
+            -o -name settings.gradle.kts | head -1)
+
+          if [ -z "$DIR" ]; then
+            echo "No Android Gradle project found"
+            exit 1
+          fi
+
+          echo "dir=$(dirname "$DIR")" >> $GITHUB_OUTPUT
+
+      - name: Build APK
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FSLFLOW-APK
+          path: extracted/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
